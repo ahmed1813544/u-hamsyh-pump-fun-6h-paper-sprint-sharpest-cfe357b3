@@ -12,12 +12,14 @@ pump.fun bonding-curve tokens over a 6-hour window.
 
 Most fresh pump.fun coins bleed fees, so this bot trades small and picky:
 
-- **Small fixed stake** — 0.02 SOL per coin, at most five open positions,
-  each coin traded at most once, so round trips spread over many coins.
-- **Proven demand only** — a coin needs a few SOL of real quote reserve,
-  at least ten trades seen, recent flow dominated by buys from several
-  distinct non-creator wallets, and a price that has risen moderately
-  (not flat, not already vertical) while staying near its peak.
+- **Small fixed stake** — 0.013 SOL per coin, at most five open positions
+  and ninety entries in the window, each coin traded at most once, so
+  round trips spread over many coins.
+- **Proven demand, bought on a dip** — a coin needs a few SOL of real
+  quote reserve, at least fifteen trades seen, recent flow dominated by
+  buys from several distinct non-creator wallets, and a price that has
+  risen moderately (not flat, not already vertical) then pulled back
+  4–14% from its peak.
 - **Fast exits** — take profit around +9% estimated net of sell fees,
   stop loss around −6%, a hard maximum hold of about three minutes, and
   an early exit when a coin fades well below its peak. Exit value is

@@ -1,10 +1,11 @@
 """Sharpest paper-sprint bot: small, selective, fast round trips on pump.fun.
 
 Idea, in one paragraph: most fresh pump.fun coins bleed fees, so this bot
-only spends a small fixed stake (0.02 SOL) on coins that have already shown
+only spends a small fixed stake (0.013 SOL) on coins that have already shown
 real demand -- a few SOL of real quote reserve, repeated buys from several
 different wallets, and a price that has climbed moderately without going
-vertical. It holds at most five coins, takes a modest profit quickly, cuts
+vertical, then dipped a few percent off its peak. It holds at most five
+coins, takes a modest profit quickly, cuts
 a loss quickly, and never sits in a coin for long. Every coin is traded at
 most once, which spreads the required round trips over many different coins
 instead of churning one. Nothing here reads the clock, the network or any
@@ -28,22 +29,23 @@ import makefun_bot  # noqa: E402
 SOL = makefun_bot.LAMPORTS_PER_SOL
 
 # --- sizing -------------------------------------------------------------
-STAKE = 20_000_000            # 0.02 SOL per coin; small on purpose
+STAKE = 13_000_000            # 0.013 SOL per coin; small on purpose
 MIN_STAKE = 11_000_000        # never buy below the 0.01 SOL guardrail size
-MAX_TOTAL_BUYS = 220          # hard cap on entries for the whole window
+MAX_TOTAL_BUYS = 90           # hard cap on entries for the whole window
 
 # --- entry filter -------------------------------------------------------
-MIN_REAL_RESERVE = 2_200_000_000    # 2.2 SOL real quote: cap allows stake
+MIN_REAL_RESERVE = 4_000_000_000    # 4 SOL real quote: cap allows stake
 MAX_REAL_RESERVE = 90_000_000_000   # skip near-graduation coins
-MIN_TRADES_SEEN = 10
+MIN_TRADES_SEEN = 15
 MIN_AGE_SLOTS = 15
 MAX_AGE_SLOTS = 6_000               # roughly 40 minutes at 0.4s slots
 FLOW_WINDOW = 24                    # recent trades kept per coin
-MIN_BUY_SHARE = 0.62                # buy volume share of recent flow
-MIN_DISTINCT_BUYERS = 4
-MIN_RISE = 1.04                     # price vs first price we saw
-MAX_RISE = 2.60                     # already vertical: someone else's exit
-MAX_OFF_PEAK = 0.16                 # not more than 16% below its peak
+MIN_BUY_SHARE = 0.70                # buy volume share of recent flow
+MIN_DISTINCT_BUYERS = 5
+MIN_RISE = 1.10                     # price vs first price we saw
+MAX_RISE = 2.00                     # already vertical: someone else's exit
+MAX_OFF_PEAK = 0.14                 # not more than 14% below its peak
+MIN_OFF_PEAK = 0.04                 # but at least 4% off it: buy the dip
 BUY_SLIPPAGE_BPS = 350
 
 # --- exit rules ---------------------------------------------------------
@@ -175,6 +177,8 @@ def looks_worth_a_stake(state, mint, coin, slot):
     if not (MIN_RISE <= rise <= MAX_RISE):
         return False
     if coin.peak_price > 0 and coin.last_price < coin.peak_price * (1.0 - MAX_OFF_PEAK):
+        return False
+    if coin.peak_price > 0 and coin.last_price > coin.peak_price * (1.0 - MIN_OFF_PEAK):
         return False
     if coin.buy_share() < MIN_BUY_SHARE:
         return False
